@@ -1,0 +1,15 @@
+{
+  "name": "بدّل — محوّل الملفات",
+  "short_name": "بدّل",
+  "description": "حوّل الصور وPDF وWord وExcel والخرائط واضغطها داخل جهازك",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a4f8a",
+  "theme_color": "#0a4f8a",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

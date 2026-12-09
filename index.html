@@ -2,14 +2,27 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>بدّل</title>
+<meta name="theme-color" content="#0a4f8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بدّل">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+/* أيقونة الآيفون: تُرسم من SVG إلى PNG عند التحميل */
+(()=>{const s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a4f8a"/><stop offset="1" stop-color="#0aa3a3"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><g transform="translate(2 1)"><rect x="24" y="30" width="38" height="48" rx="7" fill="#9fd8e6" transform="rotate(-10 43 54)"/><rect x="56" y="42" width="40" height="50" rx="7" fill="#fff"/><path d="M64 58h24M64 68h24M64 78h14" stroke="#0a4f8a" stroke-width="5" stroke-linecap="round"/></g></svg>';
+const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(i,0,0,180,180);const l=document.createElement('link');l.rel='apple-touch-icon';l.sizes='180x180';l.href=c.toDataURL('image/png');document.head.appendChild(l)};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--g1:light-dark(#0a4f8a,#06243f);--g2:light-dark(#0aa3a3,#05595b);--deep:#0a4f8a;--ink:#fff;--card:rgba(255,255,255,.13);--soft:rgba(255,255,255,.09);--line:rgba(255,255,255,.28);--mute:rgba(255,255,255,.8);--hot:#fff;--hotink:#0a4f8a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:linear-gradient(170deg,var(--g1),var(--g2)) fixed;color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
+html{background:#0a4f8a}
+body{margin:0;min-height:100vh;background:linear-gradient(170deg,var(--g1),var(--g2)) fixed;color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:6px}.brand svg{width:60px;height:60px;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.25))}.brand h1{margin:0}
 .orb{width:clamp(180px,42vw,230px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--deep);display:grid;place-items:center;text-align:center;margin:40px auto 34px;box-shadow:0 0 0 18px rgba(255,255,255,.18),0 0 0 38px rgba(255,255,255,.08),0 16px 34px rgba(0,0,0,.22);transition:transform .2s}
 .orb b{display:block;font-size:64px;line-height:1;font-weight:800}.orb span{display:block;font-size:16px;font-weight:700;padding:0 18px}
@@ -55,9 +68,6 @@ h2{font-size:22px;margin:0 0 12px}
 .res .err{color:#ffd6e0;font-size:14px;flex:1}
 .empty{color:var(--mute);font-size:15px;margin:0}
 .ref{background:rgba(0,10,30,.25);color:#fff}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:start;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.2);vertical-align:top}
-th{font-weight:700}
 .ltr{direction:ltr;unicode-bidi:isolate}
 .note{font-size:13px;opacity:.8;margin:12px 0 0}
 .band.ref{padding-block:12px}
@@ -72,7 +82,7 @@ th{font-weight:700}
 .fx b{display:block;font-size:15px}
 .fx p{margin:0;font-size:13px;line-height:1.6;color:var(--mute)}
 .fx p span{display:inline-block;min-width:28px;font-weight:700;color:#fff}
-#toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;background:#fff;color:var(--deep);font-weight:600;padding:10px 18px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
+#toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90vw;background:#fff;color:var(--deep);font-weight:600;padding:10px 18px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.brand svg{width:48px;height:48px}}
@@ -352,6 +362,8 @@ async function save(name,blob){
  if(DL&&!/\.(gif|png|jpe?g|webp|txt|json|md|docx|pptx|epub|csv|html|svg|pdf|xlsx|zip)$/i.test(name)){await need('zip');const z=new JSZip();z.file(name,blob);blob=await z.generateAsync({type:'blob'});note='. فك الضغط لتحصل على '+name;name+='.zip'}
  if(DL){try{await DL.save({filename:name,data:blob});toast('تم حفظ '+name+note)}catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'لا يمكن الحفظ داخل هذا التطبيق، افتح الرابط في المتصفح':c==='rate_limited'?'انتظر قليلًا ثم أعد المحاولة':'تعذّر الحفظ: '+(e.message||c))}return}
  if(window.claude){toast('الحفظ غير متاح هنا بعد، أعد المحاولة بعد لحظة');return}
+ /* عند فتح التطبيق من شاشة الآيفون الرئيسية: نافذة المشاركة ← حفظ في الملفات */
+ if(navigator.standalone&&navigator.canShare){const fl=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl]})}catch(e){}return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 
