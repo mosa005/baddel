@@ -1,0 +1,49 @@
+<div dir="rtl">
+
+# بدّل — محوّل الملفات
+
+حوّل الصور وملفات PDF وWord وExcel والنصوص والخرائط إلى أي صيغة تحتاجها، واضغطها، أو اجمعها في ملف ZIP.
+**كل شيء يتم داخل متصفحك، ولا يُرفع أي ملف إلى أي خادم.**
+
+## المميزات
+
+| النوع | يقبل | يحوّل إلى |
+|---|---|---|
+| الصور | JPG, PNG, WEBP, GIF, BMP, SVG, ICO, AVIF, HEIC | PNG، JPG، WEBP، PDF، دمج عدة صور في PDF |
+| PDF | PDF | صور لكل صفحة، نص، Word، دمج، تقسيم، تدوير، ضغط |
+| Word | DOCX | PDF، HTML، نص، Markdown |
+| الجداول | XLSX, XLS, ODS, CSV, TSV | Excel، CSV، JSON، HTML، PDF |
+| النصوص | TXT, MD, HTML | PDF، Word، HTML، نص |
+| البيانات | JSON | CSV، Excel، HTML |
+| الخرائط | KMZ, KML (Google Earth) | KML ↔ KMZ |
+| الضغط | الصور، PDF، Word، Excel، PowerPoint | نفس الصيغة بحجم أصغر |
+| ZIP | أي ملف | ملف ZIP واحد |
+
+## طريقة الاستخدام
+
+1. افتح التطبيق.
+2. اضغط الدائرة البيضاء واختر ملفاتك، أو اسحبها إلى الصفحة.
+3. اختر الصيغة المطلوبة، ثم اضغط «ابدأ التحويل».
+4. احفظ الملفات واحدًا واحدًا، أو كلها في ملف ZIP.
+
+## التشغيل على جهازك
+
+البرنامج ملف واحد: `index.html`. حمّله وافتحه بأي متصفح حديث (Chrome، Edge، Safari، Firefox).
+يحتاج اتصالًا بالإنترنت لتحميل أدوات التحويل فقط.
+
+## المكتبات المستخدمة
+
+[pdf.js](https://mozilla.github.io/pdf.js/) ·
+[pdf-lib](https://pdf-lib.js.org/) ·
+[SheetJS](https://sheetjs.com/) ·
+[mammoth.js](https://github.com/mwilliamson/mammoth.js) ·
+[JSZip](https://stuk.github.io/jszip/) ·
+[html2pdf.js](https://github.com/eKoopmans/html2pdf.js) ·
+[marked](https://marked.js.org/) ·
+[heic2any](https://github.com/alexcorvi/heic2any)
+
+## الرخصة
+
+[MIT](LICENSE)
+
+</div>
