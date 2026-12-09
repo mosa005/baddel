@@ -92,7 +92,7 @@ h2{font-size:22px;margin:0 0 12px}
 <main>
 <section class="band"><div class="wrap">
 <div class="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#fff"/><rect x="24" y="30" width="38" height="48" rx="7" fill="#9fd8e6" transform="rotate(-10 43 54)"/><rect x="56" y="42" width="40" height="50" rx="7" fill="#0a4f8a"/><path d="M64 58h24M64 68h24M64 78h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h1>بدّل</h1></div>
-<p class="sub">حوّل الصور وملفات PDF وWord وExcel والنصوص إلى أي صيغة تحتاجها. كل شيء يتم داخل جهازك، ولا يُرفع أي ملف إلى الإنترنت.</p>
+<p class="sub">حوّل واضغط الصور وملفات PDF وWord وExcel والنصوص، أو اجمعها في ملف ZIP. كل شيء يتم داخل جهازك، ولا يُرفع أي ملف إلى الإنترنت.</p>
 
 <label class="drop" id="drop">
 <div class="orb"><div><b>+</b><span>اضغط لاختيار ملف</span></div></div>
@@ -102,7 +102,7 @@ h2{font-size:22px;margin:0 0 12px}
 <ul class="files" id="files"></ul>
 
 <div class="step" id="s2" hidden>
-<h2>حوّل إلى</h2>
+<h2>اختر العملية</h2>
 <div class="fmts" id="fmts"></div>
 <div class="opts" id="opts"></div>
 <div class="go">
@@ -161,6 +161,8 @@ const KIND={jpg:'img',jpeg:'img',png:'img',webp:'img',gif:'img',bmp:'img',ico:'i
 const TARGETS={img:['png','jpg','webp','pdf','merge','compress','zip'],pdf:['png','jpg','txt','docx','merge','split','rotate','compress','zip'],docx:['pdf','html','txt','md','compress','zip'],sheet:['xlsx','csv','json','html','pdf','compress','zip'],text:['pdf','docx','html','txt','zip'],json:['csv','xlsx','html','zip'],kml:['kmz','zip'],kmz:['kml','zip'],office:['compress','zip'],other:['zip']};
 const TG={png:['PNG','صورة بجودة كاملة'],jpg:['JPG','صورة بحجم أصغر'],webp:['WEBP','صورة خفيفة للويب'],pdf:['PDF','مستند PDF'],docx:['Word','مستند DOCX'],txt:['نص','TXT بدون تنسيق'],md:['Markdown','ملف MD'],html:['HTML','صفحة ويب'],xlsx:['Excel','جدول XLSX'],csv:['CSV','جدول نصي'],json:['JSON','بيانات'],merge:['دمج','الكل في PDF واحد'],split:['تقسيم','استخراج صفحات'],rotate:['تدوير','تدوير الصفحات'],compress:['ضغط','تصغير حجم الملف'],zip:['ZIP','ضع الملفات في ملف مضغوط'],kml:['KML','خريطة Google Earth'],kmz:['KMZ','خريطة مضغوطة']};
 const OPT={png:'ws',jpg:'qws',webp:'qws',pdf:'w',merge:'w',split:'re',rotate:'o',compress:'qws',zip:'n'};
+const ACT={compress:['ابدأ الضغط','ضغط'],zip:['أنشئ ملف ZIP','إضافة'],merge:['ادمج الملفات','دمج'],split:['ابدأ التقسيم','تقسيم'],rotate:['ابدأ التدوير','تدوير']};
+const act=t=>ACT[t]||['ابدأ التحويل','تحويل'];
 const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp'};
 
 let files=[],target=null,results=[],DL=null,uid=0;
@@ -193,7 +195,7 @@ function renderOpts(){
  if(o.includes('e'))h+=`<label class="chk"><input type="checkbox" id="e"> كل صفحة في ملف منفصل</label>`;
  if(o.includes('o'))h+=`<label>زاوية التدوير<select id="o"><option value="90">90° مع عقارب الساعة</option><option value="180">180°</option><option value="270">90° عكس عقارب الساعة</option></select></label>`;
  if(o.includes('n'))h+=`<label>اسم ملف ZIP<input type="text" id="n" placeholder="files"></label>`;
- $('#opts').innerHTML=h;$('#run').disabled=!target;
+ $('#opts').innerHTML=h;$('#run').disabled=!target;$('#run').textContent=act(target)[0];
  const q=$('#q');if(q)q.oninput=()=>$('#qv').textContent=q.value;
 }
 const val=(id,d)=>{const e=$('#'+id);return e?(e.type==='checkbox'?e.checked:e.value):d};
@@ -322,7 +324,7 @@ async function convert(x,t,o){
   await need('zip');const z=new JSZip();z.file('doc.kml',await f.arrayBuffer());
   return[R(b+'.kmz',await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.google-earth.kmz'}))];
  }
- throw new Error('هذا التحويل غير متاح لهذا الملف');
+ throw new Error('هذه العملية غير متاحة لهذا الملف');
 }
 
 /* ---------- التشغيل ---------- */
@@ -342,12 +344,12 @@ async function run(){
    list.forEach(x=>z.file(uniq(seen,x.f.name),x.f));msg('جارٍ إنشاء ملف ZIP…');
    const nm=String(val('n','')).trim().replace(/[\\/:*?"<>|]+/g,'')||(list.length===1?base(list[0].f.name):'files');
    results.push({name:nm.replace(/\.zip$/i,'')+'.zip',blob:await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:9}},m=>prog(m.percent/100))});
-  }else for(let i=0;i<list.length;i++){const x=list[i];msg(`تحويل ${i+1} من ${list.length}: ${x.f.name}`);
+  }else for(let i=0;i<list.length;i++){const x=list[i];msg(`${act(t)[1]} ${i+1} من ${list.length}: ${x.f.name}`);
    try{results.push(...await convert(x,t,o))}catch(e){console.error(e);errs.push({name:x.f.name,err:e.message||'خطأ غير معروف'})}
    prog((i+1)/list.length);await tick()}
  }catch(e){errs.push({name:'',err:e.message})}
  const skip=files.length-list.length;
- msg(`اكتمل: ${results.length} ملف ناتج`+(errs.length?`، ${errs.length} تعذّر تحويله`:'')+(skip?`، تم تخطي ${skip} لا يدعم هذا التحويل`:''));
+ msg(`اكتمل: ${results.length} ملف ناتج`+(errs.length?`، ${errs.length} تعذّرت معالجته`:'')+(skip?`، تم تخطي ${skip} لا تنطبق عليه هذه العملية`:''));
  showRes(errs);$('#run').disabled=false;
 }
 function showRes(errs){
@@ -379,7 +381,7 @@ $('#fmts').onclick=v=>{const b=v.target.closest('.fmt');if(!b)return;target=b.da
 $('#run').onclick=run;
 $('#clear').onclick=()=>{files=[];target=null;results=[];$('#s3').hidden=true;msg('');prog(0);render()};
 $('#res').onclick=v=>{const b=v.target.closest('[data-save]');if(b){const r=results[+b.dataset.save];save(r.name,r.blob)}};
-$('#zipall').onclick=async()=>{const b=$('#zipall');b.disabled=true;try{await need('zip');const z=new JSZip(),seen={};for(const r of results){z.file(uniq(seen,r.name),r.blob)}await save('converted-files.zip',await z.generateAsync({type:'blob'}))}catch(e){toast(e.message)}b.disabled=false};
+$('#zipall').onclick=async()=>{const b=$('#zipall');b.disabled=true;try{await need('zip');const z=new JSZip(),seen={};for(const r of results){z.file(uniq(seen,r.name),r.blob)}await save('baddel-files.zip',await z.generateAsync({type:'blob'}))}catch(e){toast(e.message)}b.disabled=false};
 }
 </script>
 </body>
