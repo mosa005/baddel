@@ -82,8 +82,20 @@ h2{font-size:22px;margin:0 0 12px}
 .fx b{display:block;font-size:15px}
 .fx p{margin:0;font-size:13px;line-height:1.6;color:var(--mute)}
 .fx p span{display:inline-block;min-width:28px;font-weight:700;color:#fff}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.opts .lv label{display:block;position:relative;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+.lv input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.lv b{display:block;font-size:16px}.lv small{display:block;font-size:12px;font-weight:400;color:var(--mute);line-height:1.4}
+.opts .lv label:has(input:checked){background:#fff;color:var(--deep);border-color:#fff}.lv label:has(input:checked) small{color:var(--deep)}
+.lv label:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.hint{margin:0;width:100%;font-size:13px;color:var(--mute)}
+.meta{flex:1;display:grid}.meta .nm{display:block}.meta small{font-size:12px;color:var(--mute);line-height:1.5}
+.meta small b{color:#fff}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.sum b{font-size:34px;font-weight:800;line-height:1.1}.sum span{color:var(--mute);font-size:14px}
 #toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90vw;background:#fff;color:var(--deep);font-weight:600;padding:10px 18px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:none}
+@supports not (color:light-dark(#000,#fff)){:root{--g1:#0a4f8a;--g2:#0aa3a3}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.brand svg{width:48px;height:48px}}
 </style>
@@ -114,7 +126,8 @@ h2{font-size:22px;margin:0 0 12px}
 </div>
 
 <div class="step" id="s3" hidden>
-<div class="go" style="margin:0 0 12px"><h2 style="margin:0;flex:1">الملفات الناتجة</h2><button class="btn" id="zipall">حفظ الكل في ملف ZIP</button></div>
+<div class="go" style="margin:0 0 12px"><h2 style="margin:0;flex:1">الملفات الناتجة</h2><button class="btn" id="shareall" hidden>مشاركة الكل</button><button class="btn" id="zipall">حفظ الكل في ملف ZIP</button></div>
+<div class="sum" id="sum" hidden></div>
 <ul class="res" id="res"></ul>
 </div>
 </div></section>
@@ -130,7 +143,7 @@ h2{font-size:22px;margin:0 0 12px}
 <div><b>النصوص</b><p><span>من</span> <bdi>TXT, MD, HTML</bdi></p><p><span>إلى</span> PDF، Word، HTML، نص</p></div>
 <div><b>البيانات</b><p><span>من</span> <bdi>JSON</bdi></p><p><span>إلى</span> CSV، Excel، HTML</p></div>
 <div><b>الخرائط</b><p><span>من</span> <bdi>KMZ, KML</bdi> (Google Earth)</p><p><span>إلى</span> KML ↔ KMZ</p></div>
-<div><b>الضغط</b><p><span>يضغط</span> الصور، PDF، Word، Excel، PowerPoint</p><p><span>كيف</span> يصغّر الصور داخل الملف ويعيد ضغطه</p></div>
+<div><b>الضغط</b><p><span>يضغط</span> الصور بصيغتها، PDF، Word، Excel، PowerPoint، وأي ملف آخر في ZIP</p><p><span>كيف</span> ثلاثة مستويات: خفيف، متوسط، عالٍ. وإذا لم يصغر الملف يبقى الأصل</p></div>
 <div><b>ZIP</b><p><span>من</span> أي ملف أو مجموعة ملفات</p><p><span>إلى</span> ملف ZIP واحد بالاسم الذي تختاره</p></div>
 </div>
 <p class="note">يحتاج اتصالًا بالإنترنت لتحميل أدوات التحويل فقط، وملفاتك تبقى على جهازك. ملفات DOC وPPT القديمة لا تتحول، لكن يمكن وضعها في ZIP.</p>
@@ -157,15 +170,20 @@ const cache={};
 const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('تعذّر تحميل أداة التحويل، تأكد من اتصالك بالإنترنت'));document.head.appendChild(s)});
 const need=(...n)=>Promise.all(n.map(k=>cache[k]||(cache[k]=LIBS[k].reduce((p,u)=>p.then(()=>loadJs(u)),Promise.resolve()).catch(e=>{delete cache[k];throw e}))));
 
-const KIND={jpg:'img',jpeg:'img',png:'img',webp:'img',gif:'img',bmp:'img',ico:'img',svg:'img',avif:'img',heic:'img',heif:'img',pdf:'pdf',docx:'docx',xlsx:'sheet',xls:'sheet',ods:'sheet',csv:'sheet',tsv:'sheet',txt:'text',md:'text',markdown:'text',html:'text',htm:'text',json:'json',kml:'kml',kmz:'kmz',pptx:'office',odt:'office',odp:'office'};
-const TARGETS={img:['png','jpg','webp','pdf','merge','compress','zip'],pdf:['png','jpg','txt','docx','merge','split','rotate','compress','zip'],docx:['pdf','html','txt','md','compress','zip'],sheet:['xlsx','csv','json','html','pdf','compress','zip'],text:['pdf','docx','html','txt','zip'],json:['csv','xlsx','html','zip'],kml:['kmz','zip'],kmz:['kml','zip'],office:['compress','zip'],other:['zip']};
+const KIND={jpg:'img',jpeg:'img',png:'img',webp:'img',gif:'img',bmp:'img',ico:'img',svg:'img',avif:'img',heic:'img',heif:'img',pdf:'pdf',docx:'docx',xlsx:'sheet',xlsm:'sheet',xls:'sheet',ods:'sheet',csv:'sheet',tsv:'sheet',txt:'text',md:'text',markdown:'text',html:'text',htm:'text',json:'json',kml:'kml',kmz:'kmz',pptx:'office',pptm:'office',ppsx:'office',docm:'office',dotx:'office',odt:'office',odp:'office',jfif:'img'};
+const TARGETS={img:['png','jpg','webp','pdf','merge','compress','zip'],pdf:['png','jpg','txt','docx','merge','split','rotate','compress','zip'],docx:['pdf','html','txt','md','compress','zip'],sheet:['xlsx','csv','json','html','pdf','compress','zip'],text:['pdf','docx','html','txt','compress','zip'],json:['csv','xlsx','html','compress','zip'],kml:['kmz','compress','zip'],kmz:['kml','zip'],office:['compress','zip'],other:['compress','zip']};
+/* مستويات الضغط (من «يسير»): q جودة الصور، max أطول ضلع، dpi دقة صفحات PDF، pq جودتها */
+const LV={light:{n:'خفيف',d:'جودة قريبة من الأصل',q:.85,max:2560,dpi:150,pq:.8},mid:{n:'متوسط',d:'الأنسب للبريد',q:.72,max:2048,dpi:120,pq:.65},strong:{n:'عالٍ',d:'أصغر حجم ممكن',q:.55,max:1280,dpi:96,pq:.5}};
+const MAXPX=16e6;/* حد Safari لمساحة اللوحة */
+const ZIPDOC=/^(docx|docm|dotx|xlsx|xlsm|pptx|pptm|ppsx|odt|ods|odp)$/;
 const TG={png:['PNG','صورة بجودة كاملة'],jpg:['JPG','صورة بحجم أصغر'],webp:['WEBP','صورة خفيفة للويب'],pdf:['PDF','مستند PDF'],docx:['Word','مستند DOCX'],txt:['نص','TXT بدون تنسيق'],md:['Markdown','ملف MD'],html:['HTML','صفحة ويب'],xlsx:['Excel','جدول XLSX'],csv:['CSV','جدول نصي'],json:['JSON','بيانات'],merge:['دمج','الكل في PDF واحد'],split:['تقسيم','استخراج صفحات'],rotate:['تدوير','تدوير الصفحات'],compress:['ضغط','تصغير حجم الملف'],zip:['ZIP','ضع الملفات في ملف مضغوط'],kml:['KML','خريطة Google Earth'],kmz:['KMZ','خريطة مضغوطة']};
-const OPT={png:'ws',jpg:'qws',webp:'qws',pdf:'w',merge:'w',split:'re',rotate:'o',compress:'qws',zip:'n'};
+const OPT={png:'ws',jpg:'qws',webp:'qws',pdf:'w',merge:'w',split:'re',rotate:'o',compress:'l',zip:'n'};
 const ACT={compress:['ابدأ الضغط','ضغط'],zip:['أنشئ ملف ZIP','إضافة'],merge:['ادمج الملفات','دمج'],split:['ابدأ التقسيم','تقسيم'],rotate:['ابدأ التدوير','تدوير']};
 const act=t=>ACT[t]||['ابدأ التحويل','تحويل'];
 const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp'};
 
-let files=[],target=null,results=[],DL=null,uid=0;
+let files=[],target=null,results=[],DL=null,uid=0,level='mid',urls=[];
+const canShareFiles=(()=>{try{return!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}))}catch(e){return false}})();
 if(window.claude&&claude.use)claude.use('downloads').then(d=>DL=d).catch(()=>{});
 
 const ext=n=>(n.split('.').pop()||'').toLowerCase();
@@ -176,7 +194,7 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)}
 
 /* ---------- قائمة الملفات ---------- */
-function add(list){for(const f of list){const k=KIND[ext(f.name)]||(f.type.startsWith('image/')?'img':'other');files.push({id:++uid,f,k})}render()}
+function add(list){let dup=0;for(const f of list){if(files.some(y=>y.f.name===f.name&&y.f.size===f.size&&y.f.lastModified===f.lastModified)){dup++;continue}const k=KIND[ext(f.name)]||(f.type.startsWith('image/')?'img':'other');files.push({id:++uid,f,k})}if(dup)toast(dup===1?'هذا الملف مضاف مسبقًا':`${dup} ملفات مضافة مسبقًا`);render()}
 function render(){
  $('#files').innerHTML=files.map((x,i)=>`<li><span class="tag">${esc(ext(x.f.name).toUpperCase())}</span><span class="nm">${esc(x.f.name)}</span><span class="sz">${fmt(x.f.size)}</span>${i?`<button class="ic" data-up="${x.id}" aria-label="تقديم">↑</button>`:''}<button class="ic" data-rm="${x.id}" aria-label="حذف">×</button></li>`).join('');
  $('#s2').hidden=!files.length;
@@ -195,6 +213,8 @@ function renderOpts(){
  if(o.includes('e'))h+=`<label class="chk"><input type="checkbox" id="e"> كل صفحة في ملف منفصل</label>`;
  if(o.includes('o'))h+=`<label>زاوية التدوير<select id="o"><option value="90">90° مع عقارب الساعة</option><option value="180">180°</option><option value="270">90° عكس عقارب الساعة</option></select></label>`;
  if(o.includes('n'))h+=`<label>اسم ملف ZIP<input type="text" id="n" placeholder="files"></label>`;
+ if(o.includes('l')){h+=`<div class="lv" role="radiogroup" aria-label="مستوى الضغط">${Object.entries(LV).map(([k,v])=>`<label><input type="radio" name="lv" value="${k}"${k===level?' checked':''}><b>${v.n}</b><small>${v.d}</small></label>`).join('')}</div>`;
+  if(hasPdf)h+=`<p class="hint">ملاحظة عن PDF: تتحول صفحاته إلى صور مضغوطة، فيصغر حجمه كثيرًا لكن لن يمكن تحديد النص أو البحث فيه.</p>`}
  $('#opts').innerHTML=h;$('#run').disabled=!target;$('#run').textContent=act(target)[0];
  const q=$('#q');if(q)q.oninput=()=>$('#qv').textContent=q.value;
 }
@@ -208,13 +228,14 @@ async function toImg(f){
  setTimeout(()=>URL.revokeObjectURL(u),60000);return im;
 }
 function canvasOf(src,w,h,maxW,white){
- w=w||1024;h=h||1024;if(maxW>0&&w>maxW){h=Math.round(h*maxW/w);w=maxW}
+ w=w||1024;h=h||1024;if(maxW>0&&w>maxW){h=Math.max(1,Math.round(h*maxW/w));w=maxW}
+ if(w*h>MAXPX){const k=Math.sqrt(MAXPX/(w*h));w=Math.max(1,Math.floor(w*k));h=Math.max(1,Math.floor(h*k))}
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
  if(white){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(src,0,0,w,h);return c;
 }
 const blobOf=(c,t,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('تعذّر إنشاء الصورة')),t,q));
-async function pdfDoc(f){await need('pdfjs');return pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise}
-async function pageCanvas(pdf,i,scale){const p=await pdf.getPage(i),vp=p.getViewport({scale}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;return{c,w:p.view[2]-p.view[0],h:p.view[3]-p.view[1]}}
+async function pdfDoc(f){await need('pdfjs');try{return await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise}catch(e){throw new Error(e&&e.name==='PasswordException'?'الملف محمي بكلمة مرور':'تعذّرت قراءة ملف PDF')}}
+async function pageCanvas(pdf,i,scale){const p=await pdf.getPage(i),v1=p.getViewport({scale:1}),a=v1.width*v1.height*scale*scale;if(a>MAXPX)scale*=Math.sqrt(MAXPX/a);const vp=p.getViewport({scale}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;return{c,w:p.view[2]-p.view[0],h:p.view[3]-p.view[1]}}
 async function pdfText(f){const pdf=await pdfDoc(f),out=[];for(let i=1;i<=pdf.numPages;i++){const tc=await(await pdf.getPage(i)).getTextContent();out.push(tc.items.map(t=>t.str+(t.hasEOL?'\n':'')).join(''))}return out}
 const pdfBlob=async d=>new Blob([await d.save()],{type:'application/pdf'});
 async function addImgPage(doc,f,maxW){const im=await toImg(f),c=canvasOf(im,im.naturalWidth,im.naturalHeight,maxW||3000,true),j=await doc.embedJpg(await(await blobOf(c,'image/jpeg',.92)).arrayBuffer()),p=doc.addPage([c.width*.75,c.height*.75]);p.drawImage(j,{x:0,y:0,width:c.width*.75,height:c.height*.75})}
@@ -248,26 +269,44 @@ function pages(str,n){str=String(str||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦�
 /* ---------- التحويلات: كل دالة ترجع [{name,blob}] ---------- */
 function hasAlpha(c){const s=canvasOf(c,c.width,c.height,200,false),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)return true;return false}
 const uniq=(seen,name)=>{let n=name,i=1;while(seen[n])n=`${base(name)} (${i++})${name.includes('.')?'.'+ext(name):''}`;seen[n]=1;return n};
+/* أقصى عرض يجعل أطول ضلع لا يتجاوز m */
+const fitW=(W,H,m)=>m>0&&Math.max(W,H)>m?Math.max(1,Math.round(W*m/Math.max(W,H))):0;
+const nImgs=n=>n===1?'صورة واحدة':n===2?'صورتان':n<=10?n+' صور':n+' صورة';
+const nPages=n=>n===1?'صفحة واحدة':n===2?'صفحتان':n<=10?n+' صفحات':n+' صفحة';
+const keep=(f,note)=>[{name:f.name,blob:f,src:f.size,kept:true,note}];
+async function zipOne(f,note){
+ await need('zip');const z=new JSZip();z.file(f.name,f);
+ const bl=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:9},mimeType:'application/zip'});
+ if(bl.size>=f.size*.95)return keep(f,'الملف مضغوط أصلًا، فأُبقي الأصل');
+ return[{name:f.name+'.zip',blob:bl,src:f.size,note}];
+}
 async function compressAny(x,o){
- const f=x.f,b=base(f.name),e=ext(f.name);let out;
+ const f=x.f,b=base(f.name),e=ext(f.name),L=o.L;let out;
  if(x.k==='img'){
-  const im=await toImg(f),W=im.naturalWidth,H=im.naturalHeight;let c=canvasOf(im,W,H,o.w,false),type='image/jpeg',ex='jpg';
-  if(e==='webp'||(/^(png|gif|ico|svg)$/.test(e)&&hasAlpha(c))){type='image/webp';ex='webp'}else c=canvasOf(im,W,H,o.w,true);
-  out={name:`${b}-compressed.${ex}`,blob:await blobOf(c,type,o.q)};
- }else{
-  await need('zip');let z;try{z=await JSZip.loadAsync(await f.arrayBuffer())}catch(_){throw new Error('لا يمكن ضغط هذا النوع، اختر «ZIP» بدلًا منه')}
-  const media=Object.keys(z.files).filter(n=>!z.files[n].dir&&/\.(jpe?g|png)$/i.test(n)),max=o.w||1600;
+  /* الصورة تبقى بصيغتها: JPG يبقى JPG وPNG يبقى PNG. الصيغ الأخرى تصير JPG، أو WEBP إذا فيها شفافية */
+  const im=await toImg(f),W=im.naturalWidth,H=im.naturalHeight,m=fitW(W,H,L.max);
+  let type=MIME[e==='jpeg'||e==='jfif'?'jpg':e],c;
+  if(type)c=canvasOf(im,W,H,m,type==='image/jpeg');
+  else{c=canvasOf(im,W,H,m,false);if(hasAlpha(c))type='image/webp';else{type='image/jpeg';c=canvasOf(im,W,H,m,true)}}
+  const bl=await blobOf(c,type,type==='image/png'?undefined:L.q);
+  if(bl.type!==type)return keep(f,'لا يمكن ضغط هذه الصيغة في هذا المتصفح، فأُبقي الأصل');
+  out={name:`${b}-compressed.${{'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type]}`,blob:bl,note:c.width<W?`صُغّرت أبعادها إلى ${Math.max(c.width,c.height)} بكسل`:'أُعيد ضغطها بنفس الأبعاد'};
+  if(bl.size>=f.size)return keep(f,'الصورة مضغوطة أصلًا، فأُبقي الأصل');
+ }else if(ZIPDOC.test(e)){
+  await need('zip');let z;try{z=await JSZip.loadAsync(await f.arrayBuffer())}catch(_){return zipOne(f,'المستند محمي أو بصيغة غير معتادة، فضُغط في ZIP')}
+  const media=Object.keys(z.files).filter(n=>!z.files[n].dir&&/\.(jpe?g|png)$/i.test(n));let changed=0;
   for(let i=0;i<media.length;i++){const n=media[i];msg(`ضغط صور ${f.name}: ${i+1} من ${media.length}`);
    try{const org=await z.file(n).async('blob'),bm=await createImageBitmap(org),jp=/\.jpe?g$/i.test(n);
-    if(!jp&&bm.width<=max)continue;
-    const nb=await blobOf(canvasOf(bm,bm.width,bm.height,max,jp),jp?'image/jpeg':'image/png',o.q);
-    if(nb.size<org.size)z.file(n,nb)}catch(_){}
+    if(!jp&&Math.max(bm.width,bm.height)<=L.max)continue;
+    const nb=await blobOf(canvasOf(bm,bm.width,bm.height,fitW(bm.width,bm.height,L.max),jp),jp?'image/jpeg':'image/png',L.q);
+    if(nb.size<org.size*.95){z.file(n,nb);changed++}}catch(_){}
    await tick()}
+  if(!changed)return keep(f,media.length?'الصور داخل المستند مضغوطة أصلًا، فأُبقي الأصل':'لا توجد صور داخل المستند، فأُبقي الأصل');
   if(z.file('mimetype'))z.file('mimetype',await z.file('mimetype').async('string'),{compression:'STORE'});
-  out={name:`${b}-compressed.${e}`,blob:await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:9},mimeType:f.type||'application/zip'})};
- }
- if(out.blob.size>=f.size){toast(`«${f.name}» مضغوط مسبقًا، فأبقيناه كما هو`);return[{name:f.name,blob:f}]}
- return[out];
+  out={name:`${b}-compressed.${e}`,blob:await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:9},mimeType:f.type||'application/zip'}),note:`ضُغطت ${nImgs(changed)} داخل المستند، ويبقى قابلًا للتعديل`};
+  if(out.blob.size>=f.size)return keep(f,'لم يصغر الحجم، فأُبقي الأصل');
+ }else return zipOne(f,'ضُغط في ملف ZIP');
+ out.src=f.size;return[out];
 }
 async function convert(x,t,o){
  const f=x.f,b=base(f.name),R=(n,bl)=>({name:n,blob:bl});
@@ -285,8 +324,8 @@ async function convert(x,t,o){
    if(o.e){const out=[];for(const i of idx){const d=await PDFDocument.create();(await d.copyPages(src,[i])).forEach(p=>d.addPage(p));out.push(R(`${b}-${i+1}.pdf`,await pdfBlob(d)))}return out}
    const d=await PDFDocument.create();(await d.copyPages(src,idx)).forEach(p=>d.addPage(p));return[R(`${b}-pages.pdf`,await pdfBlob(d))]}
   if(t==='rotate'){src.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+ +o.o)%360)));return[R(b+'-rotated.pdf',await pdfBlob(src))]}
-  if(t==='compress'){const pdf=await pdfDoc(f),d=await PDFDocument.create();for(let i=1;i<=pdf.numPages;i++){msg(`ضغط ${f.name}: صفحة ${i} من ${pdf.numPages}`);const{c,w,h}=await pageCanvas(pdf,i,Math.min(o.s,2)*.75+.25),j=await d.embedJpg(await(await blobOf(c,'image/jpeg',o.q)).arrayBuffer());d.addPage([w,h]).drawImage(j,{x:0,y:0,width:w,height:h});await tick()}
-   const bl=await pdfBlob(d);if(bl.size>=f.size)toast('الملف مضغوط مسبقًا، جرّب جودة أقل');return[R(b+'-compressed.pdf',bl)]}
+  if(t==='compress'){const pdf=await pdfDoc(f),d=await PDFDocument.create(),n=pdf.numPages;for(let i=1;i<=n;i++){msg(`ضغط ${f.name}: صفحة ${i} من ${n}`);const{c,w,h}=await pageCanvas(pdf,i,o.L.dpi/72),j=await d.embedJpg(await(await blobOf(c,'image/jpeg',o.L.pq)).arrayBuffer());c.width=c.height=0;d.addPage([w,h]).drawImage(j,{x:0,y:0,width:w,height:h});await tick()}
+   const bl=await pdfBlob(d);if(bl.size>=f.size)return keep(f,'لم يصغر الحجم، فأُبقي الأصل');return[{name:b+'-compressed.pdf',blob:bl,src:f.size,note:nPages(n)+' · حُوّلت الصفحات إلى صور'}]}
  }
  if(x.k==='docx'){
   await need('mammoth');const ab=await f.arrayBuffer();
@@ -331,7 +370,7 @@ async function convert(x,t,o){
 const msg=t=>$('#msg').textContent=t;
 const prog=p=>$('#prog').style.width=Math.round(p*100)+'%';
 async function run(){
- const t=target,o={q:val('q',80)/100,w:+val('w',0)||0,s:+val('s',2),r:val('r',''),e:val('e',false),o:val('o',90)};
+ const t=target,o={q:val('q',80)/100,w:+val('w',0)||0,s:+val('s',2),r:val('r',''),e:val('e',false),o:val('o',90),L:LV[level]};
  const list=files.filter(x=>TARGETS[x.k].includes(t));
  $('#run').disabled=true;results=[];const errs=[];prog(0);
  try{
@@ -352,9 +391,17 @@ async function run(){
  msg(`اكتمل: ${results.length} ملف ناتج`+(errs.length?`، ${errs.length} تعذّرت معالجته`:'')+(skip?`، تم تخطي ${skip} لا تنطبق عليه هذه العملية`:''));
  showRes(errs);$('#run').disabled=false;
 }
+const pct=(a,b)=>Math.min(99,Math.max(0,Math.round((1-a/b)*100)));
 function showRes(errs){
- $('#s3').hidden=false;$('#zipall').hidden=results.length<2;
- $('#res').innerHTML=results.map((r,i)=>{const im=/^image\//.test(r.blob.type)?`<img alt="" src="${URL.createObjectURL(r.blob)}">`:`<span class="tag">${esc(ext(r.name).toUpperCase())}</span>`;return`<li>${im}<span class="nm">${esc(r.name)}</span><span class="sz">${fmt(r.blob.size)}</span><button class="btn main" data-save="${i}">حفظ</button></li>`}).join('')
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ $('#s3').hidden=false;$('#zipall').hidden=results.length<2;$('#shareall').hidden=!canShareFiles||results.length<2;
+ /* ملخص الضغط: قبل وبعد ونسبة التوفير */
+ const cr=results.filter(r=>r.src),before=cr.reduce((s,r)=>s+r.src,0),after=cr.reduce((s,r)=>s+r.blob.size,0),p=before?pct(after,before):0;
+ $('#sum').hidden=!cr.length;
+ if(cr.length)$('#sum').innerHTML=p>=1?`<b>وفّرت ${p}٪</b><span>من ${fmt(before)} إلى ${fmt(after)}</span>`:`<b>بلا تغيير</b><span>الملفات مضغوطة أصلًا (${fmt(before)})</span>`;
+ $('#res').innerHTML=results.map((r,i)=>{let im;if(/^image\//.test(r.blob.type)){const u=URL.createObjectURL(r.blob);urls.push(u);im=`<img alt="" src="${u}">`}else im=`<span class="tag">${esc(ext(r.name).toUpperCase())}</span>`;
+  const sub=r.src?(r.kept?'بلا تغيير':`${fmt(r.src)} ← ${fmt(r.blob.size)} · <b>وفّرت ${pct(r.blob.size,r.src)}٪</b>`)+(r.note?' · '+esc(r.note):''):'';
+  return`<li>${im}<span class="meta"><span class="nm">${esc(r.name)}</span>${sub?`<small>${sub}</small>`:''}</span>${r.src?'':`<span class="sz">${fmt(r.blob.size)}</span>`}${canShareFiles?`<button class="ic" data-share="${i}" aria-label="مشاركة ${esc(r.name)}">⤴</button>`:''}<button class="btn main" data-save="${i}">حفظ</button></li>`}).join('')
   +errs.map(e=>`<li><span class="tag">!</span><span class="err">${esc(e.name)} — ${esc(e.err)}</span></li>`).join('')
   ||'<li><p class="empty">لا توجد ملفات ناتجة.</p></li>';
  $('#s3').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
@@ -380,7 +427,15 @@ $('#files').onclick=v=>{const b=v.target.closest('button');if(!b)return;v.preven
 $('#fmts').onclick=v=>{const b=v.target.closest('.fmt');if(!b)return;target=b.dataset.t;document.querySelectorAll('.fmt').forEach(e=>e.classList.toggle('sel',e===b));renderOpts()};
 $('#run').onclick=run;
 $('#clear').onclick=()=>{files=[];target=null;results=[];$('#s3').hidden=true;msg('');prog(0);render()};
-$('#res').onclick=v=>{const b=v.target.closest('[data-save]');if(b){const r=results[+b.dataset.save];save(r.name,r.blob)}};
+$('#res').onclick=v=>{const b=v.target.closest('[data-save]');if(b){const r=results[+b.dataset.save];save(r.name,r.blob)}const s=v.target.closest('[data-share]');if(s)share([results[+s.dataset.share]])};
+$('#shareall').onclick=()=>share(results);
+$('#opts').addEventListener('change',v=>{if(v.target.name==='lv')level=v.target.value});
+/* المشاركة: تعمل في Safari العادي أيضًا، وفيها «حفظ في الملفات» */
+async function share(list){
+ const fl=list.map(r=>r.blob instanceof File&&r.blob.name===r.name?r.blob:new File([r.blob],r.name,{type:r.blob.type||'application/octet-stream'}));
+ if(!navigator.canShare||!navigator.canShare({files:fl})){toast('المشاركة غير متاحة لهذا النوع، استخدم «حفظ»');return}
+ try{await navigator.share({files:fl})}catch(e){if(e.name!=='AbortError')toast('تعذّرت المشاركة، جرّب «حفظ»')}
+}
 $('#zipall').onclick=async()=>{const b=$('#zipall');b.disabled=true;try{await need('zip');const z=new JSZip(),seen={};for(const r of results){z.file(uniq(seen,r.name),r.blob)}await save('baddel-files.zip',await z.generateAsync({type:'blob'}))}catch(e){toast(e.message)}b.disabled=false};
 }
 </script>
