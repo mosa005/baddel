@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>بدّل</title>
+<title>نسّق</title>
 <meta name="theme-color" content="#0a4f8a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="بدّل">
+<meta name="apple-mobile-web-app-title" content="نسّق">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>
 /* أيقونة الآيفون: تُرسم من SVG إلى PNG عند التحميل */
-(()=>{const s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a4f8a"/><stop offset="1" stop-color="#0aa3a3"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><g transform="translate(2 1)"><rect x="24" y="30" width="38" height="48" rx="7" fill="#9fd8e6" transform="rotate(-10 43 54)"/><rect x="56" y="42" width="40" height="50" rx="7" fill="#fff"/><path d="M64 58h24M64 68h24M64 78h14" stroke="#0a4f8a" stroke-width="5" stroke-linecap="round"/></g></svg>';
+(()=>{const s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a4f8a"/><stop offset="1" stop-color="#0aa3a3"/></linearGradient></defs><rect width="120" height="120" rx="26" fill="url(#g)"/><rect x="30" y="30" width="46" height="60" rx="6" fill="#9fd8e6" transform="rotate(-14 53 60)"/><rect x="34" y="29" width="46" height="60" rx="6" fill="#d4eef5" transform="rotate(-6 57 59)"/><rect x="38" y="28" width="48" height="62" rx="6" fill="#fff"/><path d="M78 44H50M78 54H55M78 64H48M78 74H60" stroke="#0a4f8a" stroke-width="5" stroke-linecap="round"/></svg>';
 const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(i,0,0,180,180);const l=document.createElement('link');l.rel='apple-touch-icon';l.sizes='180x180';l.href=c.toDataURL('image/png');document.head.appendChild(l)};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,8 +43,11 @@ h2{font-size:22px;margin:0 0 12px}
 .btn:focus-visible,.fmt:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 #pick,#cam{position:absolute;width:1px;height:1px;opacity:0}
-.cams{text-align:center;margin-top:14px}.cams .btn{display:inline-flex;align-items:center;gap:6px}
-.cams:focus-within .btn{outline:3px solid #fff;outline-offset:2px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin:20px auto 0}
+@media(max-width:560px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool{font:inherit;font-weight:600;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;display:flex;align-items:center;gap:10px;text-align:start;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .15s}
+.tool svg{flex:none;color:#bfeef0}.tool:hover{background:rgba(255,255,255,.2)}
+.tool:focus-visible,.tool:focus-within{outline:3px solid #fff;outline-offset:2px}
 #scan{position:fixed;inset:0;z-index:20;background:#03203a;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 #scan[hidden]{display:none}
 .shd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 4px 8px}.shd b{font-size:18px}.shd span{color:var(--mute);font-size:14px}
@@ -133,15 +136,15 @@ h2{font-size:22px;margin:0 0 12px}
 <body>
 <main>
 <section class="band"><div class="wrap">
-<div class="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#fff"/><rect x="24" y="30" width="38" height="48" rx="7" fill="#9fd8e6" transform="rotate(-10 43 54)"/><rect x="56" y="42" width="40" height="50" rx="7" fill="#0a4f8a"/><path d="M64 58h24M64 68h24M64 78h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h1>بدّل</h1></div>
-<p class="sub">حوّل واضغط الصور وملفات PDF وWord وExcel والنصوص، أو اجمعها في ملف ZIP. كل شيء يتم داخل جهازك، ولا يُرفع أي ملف إلى الإنترنت.</p>
+<div class="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#fff"/><rect x="30" y="30" width="46" height="60" rx="6" fill="#9fd8e6" transform="rotate(-14 53 60)"/><rect x="34" y="29" width="46" height="60" rx="6" fill="#cfe9f1" transform="rotate(-6 57 59)"/><rect x="38" y="28" width="48" height="62" rx="6" fill="#0a4f8a"/><path d="M78 44H50M78 54H55M78 64H48M78 74H60" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h1>نسّق</h1></div>
+<p class="sub">حوّل ملفاتك واضغطها ورتّبها، وامسح أوراقك بالكاميرا. كل شيء يتم داخل جهازك، ولا يُرفع أي ملف إلى الإنترنت.</p>
 
 <label class="drop" id="drop">
 <div class="orb"><div><b>+</b><span>اضغط لاختيار ملف</span></div></div>
 <p>أو اسحب الملفات هنا، أو الصق صورة. يمكنك اختيار عدة ملفات معًا.</p>
 <input type="file" id="pick" multiple>
 </label>
-<div class="cams"><label class="btn" for="cam" id="cambtn">📷 مسح مستند بالكاميرا</label><input type="file" id="cam" accept="image/*" capture="environment"></div>
+<nav class="tools" aria-label="أدوات سريعة"><label class="tool" for="cam"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span>ماسح المستندات</span></label><button type="button" class="tool" data-tool="size"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>ضغط إلى حجم</span></button><button type="button" class="tool" data-tool="organize"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h6v7H5zM13 4h6v7h-6zM5 13h6v7H5zM13 13h6v7h-6z"/></svg><span>ترتيب صفحات PDF</span></button><button type="button" class="tool" data-tool="merge"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v4a4 4 0 0 0 4 4h2a4 4 0 0 1 4 4v4M17 4v4a4 4 0 0 1-4 4"/></svg><span>دمج في PDF</span></button><button type="button" class="tool" data-tool="convert"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg><span>تحويل الصيغ</span></button><button type="button" class="tool" data-tool="zip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM12 6v1M12 9v1M12 12v1M11 15h2v3h-2z"/></svg><span>ملف ZIP</span></button><input type="file" id="cam" accept="image/*" capture="environment"></nav>
 <ul class="files" id="files"></ul>
 
 <div class="step" id="s2" hidden>
@@ -532,7 +535,7 @@ async function save(name,blob){
 
 /* ---------- الأحداث ---------- */
 const drop=$('#drop'),pick=$('#pick');
-pick.onchange=()=>{add(pick.files);pick.value=''};
+pick.onchange=()=>{add(pick.files);pick.value='';applyPreset()};
 ['dragenter','dragover'].forEach(e=>drop.addEventListener(e,v=>{v.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,v=>{v.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',v=>add(v.dataTransfer.files));
@@ -547,6 +550,14 @@ $('#opts').addEventListener('change',v=>{const e=v.target;if(e.name==='lv'){leve
 $('#opts').addEventListener('input',v=>{if(v.target.id==='tv'){tv=v.target.value;markPre()}});
 $('#opts').addEventListener('click',v=>{const b=v.target.closest('[data-pre]');if(!b)return;[tv,tu]=b.dataset.pre.split(' ');$('#tv').value=tv;$('#tu').value=tu;markPre()});
 function markPre(){document.querySelectorAll('[data-pre]').forEach(b=>b.classList.toggle('sel',b.dataset.pre===`${tv} ${tu}`))}
+
+/* ---------- الأدوات السريعة ---------- */
+/* كل زر يفتح اختيار الملفات، ثم تُحدَّد عمليته تلقائيًا بعد إضافة الملفات */
+const TOOL={size:{t:'compress',lv:'target',accept:''},organize:{t:'organize',accept:'.pdf,application/pdf'},merge:{t:'merge',accept:'.pdf,application/pdf,image/*'},convert:{t:null,accept:''},zip:{t:'zip',accept:''}};
+let preset=null;
+document.querySelector('.tools').addEventListener('click',v=>{const b=v.target.closest('[data-tool]');if(!b)return;preset=TOOL[b.dataset.tool];pick.accept=preset.accept;pick.click()});
+pick.addEventListener('cancel',()=>{preset=null;pick.accept=''});
+function applyPreset(){if(!preset)return;const p=preset;preset=null;pick.accept='';if(p.lv)level=p.lv;if(p.t&&files.some(x=>TARGETS[x.k].includes(p.t))){target=p.t;render()}$('#s2').scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* ---------- ترتيب صفحات PDF ---------- */
 let pgs=[],pgKey='',pgRun=0,pgReady=false,dragK=-1;
@@ -674,7 +685,7 @@ if('serviceWorker'in navigator&&!window.claude&&(location.protocol==='https:'||l
  const ask=()=>navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('status');
  navigator.serviceWorker.register('sw.js').then(()=>{ask();navigator.serviceWorker.addEventListener('controllerchange',ask);$('.sup').addEventListener('toggle',ask)}).catch(()=>{});
 }
-$('#zipall').onclick=async()=>{const b=$('#zipall');b.disabled=true;try{await need('zip');const z=new JSZip(),seen={};for(const r of results){z.file(uniq(seen,r.name),r.blob)}await save('baddel-files.zip',await z.generateAsync({type:'blob'}))}catch(e){toast(e.message)}b.disabled=false};
+$('#zipall').onclick=async()=>{const b=$('#zipall');b.disabled=true;try{await need('zip');const z=new JSZip(),seen={};for(const r of results){z.file(uniq(seen,r.name),r.blob)}await save('nassiq-files.zip',await z.generateAsync({type:'blob'}))}catch(e){toast(e.message)}b.disabled=false};
 }
 </script>
 </body>
